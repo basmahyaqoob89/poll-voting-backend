@@ -1,0 +1,298 @@
+{
+  "C:\\Users\\isx44\\Desktop\\poll-backend\\serverless.yml": {
+    "versionFramework": "4.35.1",
+    "servicePath": "C:\\Users\\isx44\\Desktop\\poll-backend\\serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "org": "basmah",
+      "app": "my-app",
+      "service": "poll-voting-platform",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs20.x",
+        "region": "eu-north-1",
+        "environment": {
+          "POLLS_TABLE": "PollsTable",
+          "SMTP_USER": "mohammed@alshami.me",
+          "SMTP_FROM": "mohammed@alshami.me",
+          "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+          "SMTP_PORT": "465",
+          "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+        },
+        "httpApi": {
+          "cors": {
+            "allowedOrigins": [
+              "*"
+            ],
+            "allowedMethods": [
+              "GET",
+              "POST",
+              "OPTIONS"
+            ],
+            "allowedHeaders": [
+              "Content-Type",
+              "Authorization"
+            ],
+            "allowCredentials": "<REDACTED>"
+          }
+        },
+        "iam": {
+          "role": {
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:*"
+                ],
+                "Resource": "*"
+              }
+            ]
+          }
+        },
+        "stage": "dev",
+        "versionFunctions": true
+      },
+      "functions": {
+        "createPoll": {
+          "handler": "handlers/createPoll.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/polls",
+                "method": "post"
+              },
+              "resolvedMethod": "POST",
+              "resolvedPath": "/polls"
+            }
+          ],
+          "name": "poll-voting-platform-dev-createPoll"
+        },
+        "getPoll": {
+          "handler": "handlers/getPoll.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/polls/{id}",
+                "method": "get"
+              },
+              "resolvedMethod": "GET",
+              "resolvedPath": "/polls/{id}"
+            }
+          ],
+          "name": "poll-voting-platform-dev-getPoll"
+        },
+        "votePoll": {
+          "handler": "handlers/votePoll.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/polls/{id}/vote",
+                "method": "post"
+              },
+              "resolvedMethod": "POST",
+              "resolvedPath": "/polls/{id}/vote"
+            }
+          ],
+          "name": "poll-voting-platform-dev-votePoll"
+        },
+        "getResults": {
+          "handler": "handlers/getResults.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/polls/{id}/results",
+                "method": "get"
+              },
+              "resolvedMethod": "GET",
+              "resolvedPath": "/polls/{id}/results"
+            }
+          ],
+          "name": "poll-voting-platform-dev-getResults"
+        },
+        "generateQR": {
+          "handler": "handlers/generateQR.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/polls/{id}/qr",
+                "method": "get"
+              },
+              "resolvedMethod": "GET",
+              "resolvedPath": "/polls/{id}/qr"
+            }
+          ],
+          "name": "poll-voting-platform-dev-generateQR"
+        },
+        "sendEmail": {
+          "handler": "handlers/sendEmail.handler",
+          "events": [
+            {
+              "httpApi": {
+                "path": "/send-email",
+                "method": "post"
+              },
+              "resolvedMethod": "POST",
+              "resolvedPath": "/send-email"
+            }
+          ],
+          "name": "poll-voting-platform-dev-sendEmail"
+        }
+      },
+      "resources": {
+        "Resources": {
+          "PollsTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "PollsTable",
+              "BillingMode": "PAY_PER_REQUEST",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "pollId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "pollId",
+                  "KeyType": "HASH"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "plugins": [
+        "serverless-offline"
+      ]
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs20.x",
+      "region": "eu-north-1",
+      "environment": {
+        "POLLS_TABLE": "PollsTable",
+        "SMTP_USER": "mohammed@alshami.me",
+        "SMTP_FROM": "mohammed@alshami.me",
+        "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+        "SMTP_PORT": "465",
+        "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+      },
+      "httpApi": {
+        "cors": {
+          "allowedOrigins": [
+            "*"
+          ],
+          "allowedMethods": [
+            "GET",
+            "POST",
+            "OPTIONS"
+          ],
+          "allowedHeaders": [
+            "Content-Type",
+            "Authorization"
+          ],
+          "allowCredentials": "<REDACTED>"
+        }
+      },
+      "iam": {
+        "role": {
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:*"
+              ],
+              "Resource": "*"
+            }
+          ]
+        }
+      },
+      "stage": "dev",
+      "versionFunctions": true
+    },
+    "dashboard": {
+      "isEnabledForService": true,
+      "requiredAuthentication": false,
+      "orgFeaturesInUse": {
+        "providers": false,
+        "monitoring": false
+      },
+      "orgObservabilityIntegrations": null,
+      "serviceAppId": "G0dZPm56DmpPtQlwWk",
+      "serviceProvider": null,
+      "instanceParameters": null
+    },
+    "serviceRawFile": "org: basmah\r\napp: my-app\r\nservice: poll-voting-platform\r\n\r\nprovider:\r\n  name: aws\r\n  runtime: nodejs20.x\r\n  region: eu-north-1\r\n\r\n  environment:\r\n    POLLS_TABLE: PollsTable\r\n    # التعديل 1: كتابة القيم مباشرة لضمان وصولها للـ Lambda\r\n    SMTP_USER: \"mohammed@alshami.me\"\r\n    SMTP_FROM: \"mohammed@alshami.me\"\r\n    SMTP_PASS: \"ztk3kzm1rja-YRB!rgk\"\r\n    SMTP_PORT: \"465\"\r\n    SMTP_HOST: \"smtp.mail.us-east-1.awsapps.com\"\r\n\r\n  httpApi:\r\n    cors:\r\n      # التعديل 2: جعل الـ Origin مرن أثناء التجربة ليتناسب مع أي رابط S3 أو Localhost\r\n      allowedOrigins:\r\n        - \"*\" \r\n      allowedMethods:\r\n        - GET\r\n        - POST\r\n        - OPTIONS\r\n      allowedHeaders:\r\n        - \"Content-Type\"\r\n        - \"Authorization\"\r\n      allowCredentials: false\r\n\r\n  iam:\r\n    role:\r\n      statements:\r\n        - Effect: Allow\r\n          Action:\r\n            - dynamodb:*\r\n          Resource: \"*\"\r\n\r\nfunctions:\r\n  createPoll:\r\n    handler: handlers/createPoll.handler\r\n    events:\r\n      - httpApi:\r\n          path: /polls\r\n          method: post\r\n\r\n  getPoll:\r\n    handler: handlers/getPoll.handler\r\n    events:\r\n      - httpApi:\r\n          path: /polls/{id}\r\n          method: get\r\n\r\n  votePoll:\r\n    handler: handlers/votePoll.handler\r\n    events:\r\n      - httpApi:\r\n          path: /polls/{id}/vote\r\n          method: post\r\n\r\n  getResults:\r\n    handler: handlers/getResults.handler\r\n    events:\r\n      - httpApi:\r\n          path: /polls/{id}/results\r\n          method: get\r\n\r\n  generateQR:\r\n    handler: handlers/generateQR.handler\r\n    events:\r\n      - httpApi:\r\n          path: /polls/{id}/qr\r\n          method: get\r\n\r\n  sendEmail:\r\n    handler: handlers/sendEmail.handler\r\n    events:\r\n      - httpApi:\r\n          path: /send-email\r\n          method: post\r\n\r\nresources:\r\n  Resources:\r\n    PollsTable:\r\n      Type: AWS::DynamoDB::Table\r\n      Properties:\r\n        TableName: PollsTable\r\n        BillingMode: PAY_PER_REQUEST\r\n        AttributeDefinitions:\r\n          - AttributeName: pollId\r\n            AttributeType: S\r\n        KeySchema:\r\n          - AttributeName: pollId\r\n            KeyType: HASH\r\n\r\nplugins:\r\n  - serverless-offline",
+    "command": [
+      "info"
+    ],
+    "options": {
+      "stage": "dev"
+    },
+    "orgId": "92e06008-06f1-4a09-be69-9ff3116e37cb",
+    "orgName": "basmah",
+    "userId": "5JzMtr0MMJxXHrwZ3C",
+    "userName": "basmah",
+    "serviceProviderAwsAccountId": "883107059402",
+    "serviceProviderAwsCfStackName": "poll-voting-platform-dev",
+    "serviceProviderAwsCfStackId": "arn:aws:cloudformation:eu-north-1:883107059402:stack/poll-voting-platform-dev/d99c5f80-4d37-11f1-8a92-0e59d744a72f",
+    "serviceProviderAwsCfStackCreated": "2026-05-11T12:49:29.931Z",
+    "serviceProviderAwsCfStackUpdated": "2026-05-11T13:56:14.638Z",
+    "serviceProviderAwsCfStackStatus": "UPDATE_COMPLETE",
+    "serviceProviderAwsCfStackOutputs": [
+      {
+        "OutputKey": "GenerateQRLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:883107059402:function:poll-voting-platform-dev-generateQR:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-poll-voting-platform-dev-GenerateQRLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "VotePollLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:883107059402:function:poll-voting-platform-dev-votePoll:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-poll-voting-platform-dev-VotePollLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "CreatePollLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:883107059402:function:poll-voting-platform-dev-createPoll:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-poll-voting-platform-dev-CreatePollLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "GetPollLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:883107059402:function:poll-voting-platform-dev-getPoll:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-poll-voting-platform-dev-GetPollLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "HttpApiId",
+        "OutputValue": "qptplbl5ne",
+        "Description": "Id of the HTTP API",
+        "ExportName": "sls-poll-voting-platform-dev-HttpApiId"
+      },
+      {
+        "OutputKey": "SendEmailLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:883107059402:function:poll-voting-platform-dev-sendEmail:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-poll-voting-platform-dev-SendEmailLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "GetResultsLambdaFunctionQualifiedArn",
+        "OutputValue": "arn:aws:lambda:eu-north-1:883107059402:function:poll-voting-platform-dev-getResults:4",
+        "Description": "Current Lambda function version",
+        "ExportName": "sls-poll-voting-platform-dev-GetResultsLambdaFunctionQualifiedArn"
+      },
+      {
+        "OutputKey": "ServerlessDeploymentBucketName",
+        "OutputValue": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+        "ExportName": "sls-poll-voting-platform-dev-ServerlessDeploymentBucketName"
+      },
+      {
+        "OutputKey": "HttpApiUrl",
+        "OutputValue": "https://qptplbl5ne.execute-api.eu-north-1.amazonaws.com",
+        "Description": "URL of the HTTP API",
+        "ExportName": "sls-poll-voting-platform-dev-HttpApiUrl"
+      }
+    ]
+  }
+}

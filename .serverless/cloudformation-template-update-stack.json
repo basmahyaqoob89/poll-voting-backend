@@ -1,0 +1,984 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "The AWS CloudFormation template for this Serverless application",
+  "Resources": {
+    "CreatePollLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/poll-voting-platform-dev-createPoll"
+      }
+    },
+    "GetPollLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/poll-voting-platform-dev-getPoll"
+      }
+    },
+    "VotePollLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/poll-voting-platform-dev-votePoll"
+      }
+    },
+    "GetResultsLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/poll-voting-platform-dev-getResults"
+      }
+    },
+    "GenerateQRLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/poll-voting-platform-dev-generateQR"
+      }
+    },
+    "SendEmailLogGroup": {
+      "Type": "AWS::Logs::LogGroup",
+      "Properties": {
+        "LogGroupName": "/aws/lambda/poll-voting-platform-dev-sendEmail"
+      }
+    },
+    "IamRoleLambdaExecution": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Principal": {
+                "Service": [
+                  "lambda.amazonaws.com"
+                ]
+              },
+              "Action": [
+                "sts:AssumeRole"
+              ]
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": {
+              "Fn::Join": [
+                "-",
+                [
+                  "poll-voting-platform",
+                  "dev",
+                  "lambda"
+                ]
+              ]
+            },
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:CreateLogStream",
+                    "logs:CreateLogGroup",
+                    "logs:TagResource"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/poll-voting-platform-dev*:*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "logs:PutLogEvents"
+                  ],
+                  "Resource": [
+                    {
+                      "Fn::Sub": "arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/lambda/poll-voting-platform-dev*:*:*"
+                    }
+                  ]
+                },
+                {
+                  "Effect": "Allow",
+                  "Action": [
+                    "dynamodb:*"
+                  ],
+                  "Resource": "*"
+                }
+              ]
+            }
+          }
+        ],
+        "Path": "/",
+        "RoleName": {
+          "Fn::Join": [
+            "-",
+            [
+              "poll-voting-platform",
+              "dev",
+              {
+                "Ref": "AWS::Region"
+              },
+              "lambdaRole"
+            ]
+          ]
+        }
+      }
+    },
+    "CreatePollLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+          "S3Key": "serverless/poll-voting-platform/dev/1778511103648-2026-05-11T14:51:43.648Z/poll-voting-platform.zip"
+        },
+        "Handler": "handlers/createPoll.handler",
+        "Runtime": "nodejs20.x",
+        "FunctionName": "poll-voting-platform-dev-createPoll",
+        "MemorySize": 1024,
+        "Timeout": 6,
+        "Environment": {
+          "Variables": {
+            "POLLS_TABLE": "PollsTable",
+            "SMTP_USER": "mohammed@alshami.me",
+            "SMTP_FROM": "mohammed@alshami.me",
+            "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+            "SMTP_PORT": "465",
+            "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+          }
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "CreatePollLogGroup"
+      ]
+    },
+    "GetPollLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+          "S3Key": "serverless/poll-voting-platform/dev/1778511103648-2026-05-11T14:51:43.648Z/poll-voting-platform.zip"
+        },
+        "Handler": "handlers/getPoll.handler",
+        "Runtime": "nodejs20.x",
+        "FunctionName": "poll-voting-platform-dev-getPoll",
+        "MemorySize": 1024,
+        "Timeout": 6,
+        "Environment": {
+          "Variables": {
+            "POLLS_TABLE": "PollsTable",
+            "SMTP_USER": "mohammed@alshami.me",
+            "SMTP_FROM": "mohammed@alshami.me",
+            "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+            "SMTP_PORT": "465",
+            "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+          }
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "GetPollLogGroup"
+      ]
+    },
+    "VotePollLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+          "S3Key": "serverless/poll-voting-platform/dev/1778511103648-2026-05-11T14:51:43.648Z/poll-voting-platform.zip"
+        },
+        "Handler": "handlers/votePoll.handler",
+        "Runtime": "nodejs20.x",
+        "FunctionName": "poll-voting-platform-dev-votePoll",
+        "MemorySize": 1024,
+        "Timeout": 6,
+        "Environment": {
+          "Variables": {
+            "POLLS_TABLE": "PollsTable",
+            "SMTP_USER": "mohammed@alshami.me",
+            "SMTP_FROM": "mohammed@alshami.me",
+            "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+            "SMTP_PORT": "465",
+            "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+          }
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "VotePollLogGroup"
+      ]
+    },
+    "GetResultsLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+          "S3Key": "serverless/poll-voting-platform/dev/1778511103648-2026-05-11T14:51:43.648Z/poll-voting-platform.zip"
+        },
+        "Handler": "handlers/getResults.handler",
+        "Runtime": "nodejs20.x",
+        "FunctionName": "poll-voting-platform-dev-getResults",
+        "MemorySize": 1024,
+        "Timeout": 6,
+        "Environment": {
+          "Variables": {
+            "POLLS_TABLE": "PollsTable",
+            "SMTP_USER": "mohammed@alshami.me",
+            "SMTP_FROM": "mohammed@alshami.me",
+            "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+            "SMTP_PORT": "465",
+            "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+          }
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "GetResultsLogGroup"
+      ]
+    },
+    "GenerateQRLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+          "S3Key": "serverless/poll-voting-platform/dev/1778511103648-2026-05-11T14:51:43.648Z/poll-voting-platform.zip"
+        },
+        "Handler": "handlers/generateQR.handler",
+        "Runtime": "nodejs20.x",
+        "FunctionName": "poll-voting-platform-dev-generateQR",
+        "MemorySize": 1024,
+        "Timeout": 6,
+        "Environment": {
+          "Variables": {
+            "POLLS_TABLE": "PollsTable",
+            "SMTP_USER": "mohammed@alshami.me",
+            "SMTP_FROM": "mohammed@alshami.me",
+            "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+            "SMTP_PORT": "465",
+            "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+          }
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "GenerateQRLogGroup"
+      ]
+    },
+    "SendEmailLambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Code": {
+          "S3Bucket": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+          "S3Key": "serverless/poll-voting-platform/dev/1778511103648-2026-05-11T14:51:43.648Z/poll-voting-platform.zip"
+        },
+        "Handler": "handlers/sendEmail.handler",
+        "Runtime": "nodejs20.x",
+        "FunctionName": "poll-voting-platform-dev-sendEmail",
+        "MemorySize": 1024,
+        "Timeout": 6,
+        "Environment": {
+          "Variables": {
+            "POLLS_TABLE": "PollsTable",
+            "SMTP_USER": "mohammed@alshami.me",
+            "SMTP_FROM": "mohammed@alshami.me",
+            "SMTP_PASS": "ztk3kzm1rja-YRB!rgk",
+            "SMTP_PORT": "465",
+            "SMTP_HOST": "smtp.mail.us-east-1.awsapps.com"
+          }
+        },
+        "Role": {
+          "Fn::GetAtt": [
+            "IamRoleLambdaExecution",
+            "Arn"
+          ]
+        }
+      },
+      "DependsOn": [
+        "SendEmailLogGroup"
+      ]
+    },
+    "CreatePollLambdaVersionymLsNtWCSa4PFebEWJdIzQnLJeY8tljPvRzAhz3Nx4": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "CreatePollLambdaFunction"
+        },
+        "CodeSha256": "nDGonL6cCDA7tuecoTtl+i93E0I2kquMNWCnUlzUsIA="
+      }
+    },
+    "GetPollLambdaVersionhaqjqwsBz8oanKum8iY413dYAw95qe8wlowdmhtw": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "GetPollLambdaFunction"
+        },
+        "CodeSha256": "nDGonL6cCDA7tuecoTtl+i93E0I2kquMNWCnUlzUsIA="
+      }
+    },
+    "VotePollLambdaVersionCCoVeHQmAg9gmIQOEWWC5mQbFG5Z9t2Q9BQ0F7vc": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "VotePollLambdaFunction"
+        },
+        "CodeSha256": "nDGonL6cCDA7tuecoTtl+i93E0I2kquMNWCnUlzUsIA="
+      }
+    },
+    "GetResultsLambdaVersionUN1xE2VG1NiZX1Gb5kbuUrJVap70L56vpnYuFl8Tko": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "GetResultsLambdaFunction"
+        },
+        "CodeSha256": "nDGonL6cCDA7tuecoTtl+i93E0I2kquMNWCnUlzUsIA="
+      }
+    },
+    "GenerateQRLambdaVersionfgnSadILOkGFOQeuD5ULPDNv4p0mFz5j3AbNBHbE": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "GenerateQRLambdaFunction"
+        },
+        "CodeSha256": "nDGonL6cCDA7tuecoTtl+i93E0I2kquMNWCnUlzUsIA="
+      }
+    },
+    "SendEmailLambdaVersionQnmcs1OFhYF5ENz8YRfc6dzpy4pc2KIZylxgSgCEw": {
+      "Type": "AWS::Lambda::Version",
+      "DeletionPolicy": "Retain",
+      "Properties": {
+        "FunctionName": {
+          "Ref": "SendEmailLambdaFunction"
+        },
+        "CodeSha256": "nDGonL6cCDA7tuecoTtl+i93E0I2kquMNWCnUlzUsIA="
+      }
+    },
+    "HttpApi": {
+      "Type": "AWS::ApiGatewayV2::Api",
+      "Properties": {
+        "Name": "dev-poll-voting-platform",
+        "ProtocolType": "HTTP",
+        "CorsConfiguration": {
+          "AllowHeaders": [
+            "Content-Type",
+            "Authorization"
+          ],
+          "AllowMethods": [
+            "GET",
+            "POST",
+            "OPTIONS"
+          ],
+          "AllowOrigins": [
+            "*"
+          ]
+        }
+      }
+    },
+    "HttpApiStage": {
+      "Type": "AWS::ApiGatewayV2::Stage",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "StageName": "$default",
+        "AutoDeploy": true,
+        "DefaultRouteSettings": {
+          "DetailedMetricsEnabled": false
+        }
+      }
+    },
+    "CreatePollLambdaPermissionHttpApi": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "CreatePollLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "HttpApi"
+              },
+              "/*"
+            ]
+          ]
+        }
+      }
+    },
+    "HttpApiIntegrationCreatePoll": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "CreatePollLambdaFunction",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 30000
+      }
+    },
+    "HttpApiRoutePostPolls": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /polls",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "HttpApiIntegrationCreatePoll"
+              }
+            ]
+          ]
+        }
+      },
+      "DependsOn": "HttpApiIntegrationCreatePoll"
+    },
+    "GetPollLambdaPermissionHttpApi": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "GetPollLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "HttpApi"
+              },
+              "/*"
+            ]
+          ]
+        }
+      }
+    },
+    "HttpApiIntegrationGetPoll": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "GetPollLambdaFunction",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 30000
+      }
+    },
+    "HttpApiRouteGetPollsIdVar": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /polls/{id}",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "HttpApiIntegrationGetPoll"
+              }
+            ]
+          ]
+        }
+      },
+      "DependsOn": "HttpApiIntegrationGetPoll"
+    },
+    "VotePollLambdaPermissionHttpApi": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "VotePollLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "HttpApi"
+              },
+              "/*"
+            ]
+          ]
+        }
+      }
+    },
+    "HttpApiIntegrationVotePoll": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "VotePollLambdaFunction",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 30000
+      }
+    },
+    "HttpApiRoutePostPollsIdVarVote": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /polls/{id}/vote",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "HttpApiIntegrationVotePoll"
+              }
+            ]
+          ]
+        }
+      },
+      "DependsOn": "HttpApiIntegrationVotePoll"
+    },
+    "GetResultsLambdaPermissionHttpApi": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "GetResultsLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "HttpApi"
+              },
+              "/*"
+            ]
+          ]
+        }
+      }
+    },
+    "HttpApiIntegrationGetResults": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "GetResultsLambdaFunction",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 30000
+      }
+    },
+    "HttpApiRouteGetPollsIdVarResults": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /polls/{id}/results",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "HttpApiIntegrationGetResults"
+              }
+            ]
+          ]
+        }
+      },
+      "DependsOn": "HttpApiIntegrationGetResults"
+    },
+    "GenerateQRLambdaPermissionHttpApi": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "GenerateQRLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "HttpApi"
+              },
+              "/*"
+            ]
+          ]
+        }
+      }
+    },
+    "HttpApiIntegrationGenerateQR": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "GenerateQRLambdaFunction",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 30000
+      }
+    },
+    "HttpApiRouteGetPollsIdVarQr": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "GET /polls/{id}/qr",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "HttpApiIntegrationGenerateQR"
+              }
+            ]
+          ]
+        }
+      },
+      "DependsOn": "HttpApiIntegrationGenerateQR"
+    },
+    "SendEmailLambdaPermissionHttpApi": {
+      "Type": "AWS::Lambda::Permission",
+      "Properties": {
+        "FunctionName": {
+          "Fn::GetAtt": [
+            "SendEmailLambdaFunction",
+            "Arn"
+          ]
+        },
+        "Action": "lambda:InvokeFunction",
+        "Principal": "apigateway.amazonaws.com",
+        "SourceArn": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition"
+              },
+              ":execute-api:",
+              {
+                "Ref": "AWS::Region"
+              },
+              ":",
+              {
+                "Ref": "AWS::AccountId"
+              },
+              ":",
+              {
+                "Ref": "HttpApi"
+              },
+              "/*"
+            ]
+          ]
+        }
+      }
+    },
+    "HttpApiIntegrationSendEmail": {
+      "Type": "AWS::ApiGatewayV2::Integration",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "IntegrationType": "AWS_PROXY",
+        "IntegrationUri": {
+          "Fn::GetAtt": [
+            "SendEmailLambdaFunction",
+            "Arn"
+          ]
+        },
+        "PayloadFormatVersion": "2.0",
+        "TimeoutInMillis": 30000
+      }
+    },
+    "HttpApiRoutePostSendDashemail": {
+      "Type": "AWS::ApiGatewayV2::Route",
+      "Properties": {
+        "ApiId": {
+          "Ref": "HttpApi"
+        },
+        "RouteKey": "POST /send-email",
+        "Target": {
+          "Fn::Join": [
+            "/",
+            [
+              "integrations",
+              {
+                "Ref": "HttpApiIntegrationSendEmail"
+              }
+            ]
+          ]
+        }
+      },
+      "DependsOn": "HttpApiIntegrationSendEmail"
+    },
+    "PollsTable": {
+      "Type": "AWS::DynamoDB::Table",
+      "Properties": {
+        "TableName": "PollsTable",
+        "BillingMode": "PAY_PER_REQUEST",
+        "AttributeDefinitions": [
+          {
+            "AttributeName": "pollId",
+            "AttributeType": "S"
+          }
+        ],
+        "KeySchema": [
+          {
+            "AttributeName": "pollId",
+            "KeyType": "HASH"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "ServerlessDeploymentBucketName": {
+      "Value": "serverless-framework-deployments-eu-north-1-fe389b90-234c",
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-ServerlessDeploymentBucketName"
+      }
+    },
+    "CreatePollLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "CreatePollLambdaVersionymLsNtWCSa4PFebEWJdIzQnLJeY8tljPvRzAhz3Nx4"
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-CreatePollLambdaFunctionQualifiedArn"
+      }
+    },
+    "GetPollLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "GetPollLambdaVersionhaqjqwsBz8oanKum8iY413dYAw95qe8wlowdmhtw"
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-GetPollLambdaFunctionQualifiedArn"
+      }
+    },
+    "VotePollLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "VotePollLambdaVersionCCoVeHQmAg9gmIQOEWWC5mQbFG5Z9t2Q9BQ0F7vc"
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-VotePollLambdaFunctionQualifiedArn"
+      }
+    },
+    "GetResultsLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "GetResultsLambdaVersionUN1xE2VG1NiZX1Gb5kbuUrJVap70L56vpnYuFl8Tko"
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-GetResultsLambdaFunctionQualifiedArn"
+      }
+    },
+    "GenerateQRLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "GenerateQRLambdaVersionfgnSadILOkGFOQeuD5ULPDNv4p0mFz5j3AbNBHbE"
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-GenerateQRLambdaFunctionQualifiedArn"
+      }
+    },
+    "SendEmailLambdaFunctionQualifiedArn": {
+      "Description": "Current Lambda function version",
+      "Value": {
+        "Ref": "SendEmailLambdaVersionQnmcs1OFhYF5ENz8YRfc6dzpy4pc2KIZylxgSgCEw"
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-SendEmailLambdaFunctionQualifiedArn"
+      }
+    },
+    "HttpApiId": {
+      "Description": "Id of the HTTP API",
+      "Value": {
+        "Ref": "HttpApi"
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-HttpApiId"
+      }
+    },
+    "HttpApiUrl": {
+      "Description": "URL of the HTTP API",
+      "Value": {
+        "Fn::Join": [
+          "",
+          [
+            "https://",
+            {
+              "Ref": "HttpApi"
+            },
+            ".execute-api.",
+            {
+              "Ref": "AWS::Region"
+            },
+            ".",
+            {
+              "Ref": "AWS::URLSuffix"
+            }
+          ]
+        ]
+      },
+      "Export": {
+        "Name": "sls-poll-voting-platform-dev-HttpApiUrl"
+      }
+    }
+  }
+}
